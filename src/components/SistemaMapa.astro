@@ -1,0 +1,492 @@
+---
+// One systems-map diagram from a file in src/data (sistemas.yaml, sistemas-mercado.yaml, ...): heading, controls,
+// the diagram, a reading panel and a footnote. Nodes are HTML over an SVG of arrows, both in the same stage,
+// which scales with the page width. Geometry: src/lib/sistemas.ts.
+import { loadSistemas, edges, stageOf, boxOf } from "../lib/sistemas";
+import { pick } from "../lib/portfolio";
+import type { Lang } from "../lib/i18n";
+
+export interface Props {
+    file: string; // data file, e.g. sistemas.yaml
+    id: string; // unique on the page (SVG ids)
+    lang?: Lang;
+}
+const { file, id: mapId, lang = "es" } = Astro.props;
+const s = loadSistemas(file);
+const STAGE = stageOf(s);
+const BOX = boxOf(s);
+const es = edges(s);
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+const nodeStyle = (id: string) => {
+    const n = s.nodes[id];
+    return `left:${pct(n.pos.x - BOX.w / 2, STAGE.w)};top:${pct(n.pos.y - BOX.h / 2, STAGE.h)};width:${pct(BOX.w, STAGE.w)};height:${pct(BOX.h, STAGE.h)}`;
+};
+// Each loop's links come from its node paths; a missing arrow fails the build instead of drawing half a loop.
+const loops = (s.loops ?? []).map((lp, i) => {
+    const links = lp.paths.flatMap((path) =>
+        path.map((from, k) => {
+            const to = path[(k + 1) % path.length];
+            const l = s.links.find((x) => x.from === from && x.to === to);
+            if (!l) throw new Error(`Loop ${lp.id}: no arrow from ${from} to ${to}`);
+            return l;
+        }),
+    );
+    const first = lp.paths[0];
+    const minus = first.filter((from, k) => s.links.find((x) => x.from === from && x.to === first[(k + 1) % first.length])!.sign !== "+").length;
+    return {
+        id: lp.id,
+        n: i + 1,
+        name: pick(lp.name, lang),
+        why: pick(lp.why, lang),
+        small: !!lp.small,
+        anchor: lp.anchor,
+        offset: lp.offset ?? { x: 0, y: 0 },
+        nodes: [...new Set(lp.paths.flat())],
+        links: [...new Set(links.map((l) => l.id))],
+        type: `Bucle de ${minus % 2 ? "equilibrio" : "refuerzo"}${links.some((l) => l.delay) ? " · con retraso" : ""}`,
+    };
+});
+const loopStyle = (lp: (typeof loops)[number]) => {
+    const mid = (k: "x" | "y") => lp.anchor.reduce((t, id) => t + s.nodes[id].pos[k], 0) / lp.anchor.length + lp.offset[k];
+    return `left:${pct(mid("x"), STAGE.w)};top:${pct(mid("y"), STAGE.h)}`;
+};
+const data = {
+    loops,
+    key: `sm-pos-${file}-${[...Object.values(s.nodes).map((n) => `${n.pos.x},${n.pos.y}`).join("|")].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)}`,
+    stage: STAGE,
+    box: BOX,
+    nodes: Object.fromEntries(Object.entries(s.nodes).map(([id, n]) => [id, { label: pick(n.label, lang), note: pick(n.note, lang), x: n.pos.x, y: n.pos.y }])),
+    links: Object.fromEntries(s.links.map((l) => [l.id, { from: l.from, to: l.to, sign: l.sign, why: pick(l.why, lang), bend: l.bend ?? s.curve ?? 0, ctrl: l.ctrl ?? null, ctrl2: l.ctrl2 ?? null, arrive: l.arrive ?? null, lift: l.lift ?? null, arch: l.arch ?? null, at: l.at ?? 0.5, delay: !!l.delay }])),
+    scenarios: Object.fromEntries(Object.entries(s.scenarios).map(([k, v]) => [k, { story: pick(v.story, lang), states: v.states }])),
+    walk: s.walk,
+};
+const arrow = `sm-arrow-${mapId}`;
+---
+
+<section class="sm-canvas">
+        <div class="sm" data-sistemas data-json={JSON.stringify(data)}>
+            <div class="sm__bar">
+                <h2 class="sm__title">{pick(s.title, lang)}</h2>
+                <div class="sm__group" role="group" aria-label="Vista">
+                    <button type="button" class="sm__btn" data-walk>Paso a paso</button>
+                    {Object.entries(s.scenarios).map(([k, v]) => <button type="button" class="sm__btn sm__btn--alt" data-scenario={k}>{pick(v.label, lang)}</button>)}
+                </div>
+                <ul class="sm__legend" aria-label="Leyenda">
+                    {Object.entries(s.kinds).map(([k, v]) => <li data-kind={k}><i></i>{pick(v, lang)}</li>)}
+                    <li class="sm__key">+ sube · − baja · // retraso</li>
+                </ul>
+            </div>
+
+            <div class="sm__viewport" data-viewport>
+            <div class="sm__pan" data-pan>
+            <div class={`sm__stage${s.frame === false ? " sm__stage--bare" : ""}`} data-stage style={`aspect-ratio:${STAGE.w} / ${STAGE.h}`}>
+                <svg class="sm__edges" viewBox={`0 0 ${STAGE.w} ${STAGE.h}`} aria-hidden="true">
+                    <defs>
+                        <marker id={arrow} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                            <path d="M1 1 L9 5 L1 9 z" fill="context-stroke" />
+                        </marker>
+                    </defs>
+                    {es.map((e) => (
+                        <g class="sm-edge" data-link={e.link.id} data-sign={e.link.sign === "+" ? "plus" : "minus"} data-strong={e.link.strong ? "" : undefined}>
+                            <path class="sm-edge__hit" d={e.d} />
+                            <path class="sm-edge__line" d={e.d} marker-end={`url(#${arrow})`} />
+                            {e.tick && (
+                                <g transform={`translate(${e.tick.x.toFixed(1)} ${e.tick.y.toFixed(1)}) rotate(${e.tick.a.toFixed(1)})`} class="sm-edge__delay">
+                                    <path d="M-3 -9 L-3 9 M3 -9 L3 9" />
+                                </g>
+                            )}
+                            <g transform={`translate(${e.mid.x.toFixed(1)} ${e.mid.y.toFixed(1)})`} class="sm-edge__sign">
+                                <circle r={e.link.strong ? 15 : 10} />
+                                <text y={e.link.strong ? 8 : 5}>{e.link.sign}</text>
+                            </g>
+                        </g>
+                    ))}
+                </svg>
+                {loops.map((lp) => (
+                    <button type="button" class={`sm-loop${lp.small ? " sm-loop--small" : ""}`} data-loop={lp.id} style={loopStyle(lp)} title={lp.name} aria-label={`Bucle ${lp.n}: ${lp.name}`}>
+                        <b>{lp.n}</b>
+                        {!lp.small && <span>{lp.name}</span>}
+                    </button>
+                ))}
+                {Object.entries(s.nodes).map(([id, n]) => (
+                    <button type="button" class="sm-node" data-node={id} data-kind={n.kind} style={nodeStyle(id)}>
+                        <span class="sm-node__label">{pick(n.label, lang)}</span>
+                        <span class="sm-node__time">{pick(n.time, lang)}</span>
+                        <b class="sm-node__state" aria-hidden="true"></b>
+                    </button>
+                ))}
+            </div>
+            </div>
+            <div class="sm__tools" role="group" aria-label="Lienzo">
+                <button type="button" class="sm__tool" data-zoom="in" title="Acercar">+</button>
+                <button type="button" class="sm__tool" data-zoom="out" title="Alejar">−</button>
+                <button type="button" class="sm__tool sm__tool--text" data-fit title="Ajustar a la pantalla">Ajustar</button>
+                <button type="button" class="sm__tool sm__tool--text" data-copy title="Copiar las posiciones de los nodos">Copiar posiciones</button>
+                <button type="button" class="sm__tool sm__tool--text" data-reset title="Volver a las posiciones originales">Restablecer</button>
+            </div>
+            </div>
+
+            <aside class="sm__panel" data-panel aria-live="polite" hidden></aside>
+        </div>
+</section>
+
+<script>
+    type State = ["up" | "down", "good" | "bad"];
+    type Data = {
+        key: string;
+        stage: { w: number; h: number };
+        box: { w: number; h: number };
+        nodes: Record<string, { label: string; note: string; x: number; y: number }>;
+        links: Record<string, { from: string; to: string; sign: string; why: string; bend: number; ctrl: { x: number; y: number } | null; ctrl2: { x: number; y: number } | null; arrive: { x: number; y: number } | null; lift: number | null; arch: number | null; at: number; delay: boolean }>;
+        scenarios: Record<string, { story: string; states: Record<string, State> }>;
+        walk: string[];
+        loops: { id: string; n: number; name: string; why: string; anchor: string[]; offset: { x: number; y: number }; nodes: string[]; links: string[]; type: string }[];
+    };
+
+    function init(root: HTMLElement) {
+        const data = JSON.parse(root.dataset.json!) as Data;
+        const stage = root.querySelector<HTMLElement>("[data-stage]")!;
+        const panel = root.querySelector<HTMLElement>("[data-panel]")!;
+        const walkBtn = root.querySelector<HTMLButtonElement>("[data-walk]")!;
+        const scenBtns = [...root.querySelectorAll<HTMLButtonElement>("[data-scenario]")];
+        const edgeEls = [...stage.querySelectorAll<SVGGElement>("[data-link]")];
+        const nodeEls = [...stage.querySelectorAll<HTMLElement>("[data-node]")];
+        let step = -1;
+
+        // ---- canvas: pan, zoom, drag nodes -------------------------------------------------------------
+        const viewport = root.querySelector<HTMLElement>("[data-viewport]")!;
+        const pan = root.querySelector<HTMLElement>("[data-pan]")!;
+        const { stage: ST, box: BX } = data;
+        const pos: Record<string, { x: number; y: number }> = {};
+        const orig: Record<string, { x: number; y: number }> = {};
+        Object.entries(data.nodes).forEach(([id, n]) => { pos[id] = { x: n.x, y: n.y }; orig[id] = { x: n.x, y: n.y }; });
+        try {
+            const saved = JSON.parse(localStorage.getItem(data.key) ?? "{}");
+            Object.entries(saved).forEach(([id, p]) => { if (pos[id]) pos[id] = p as { x: number; y: number }; });
+        } catch { /* ignore */ }
+
+        const f = (n: number) => n.toFixed(1);
+        const edgePoint = (a: { x: number; y: number }, b: { x: number; y: number }, gap: number) => {
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const k = Math.min((BX.w / 2 + gap) / Math.abs(dx || 1e-6), (BX.h / 2 + gap) / Math.abs(dy || 1e-6));
+            return { x: a.x + dx * k, y: a.y + dy * k };
+        };
+        function placeNode(el: HTMLElement) {
+            const p = pos[el.dataset.node!];
+            el.style.left = `${(((p.x - BX.w / 2) / ST.w) * 100).toFixed(3)}%`;
+            el.style.top = `${(((p.y - BX.h / 2) / ST.h) * 100).toFixed(3)}%`;
+        }
+        function placeEdge(g: SVGGElement) {
+            const l = data.links[g.dataset.link!];
+            const a = pos[l.from], b = pos[l.to];
+            const dist = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+            const nx = -(b.y - a.y) / dist, ny = (b.x - a.x) / dist;
+            const H = l.arch != null ? l.arch * dist : 0; // an arch leaves the top of the first box straight up and comes down on the top of the second
+            const c = l.arch != null ? { x: a.x, y: a.y - H } : l.lift != null ? (l.arrive ? { x: a.x + (b.x - a.x) * 0.3, y: a.y - l.lift } : { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - l.lift }) : l.ctrl ?? { x: (a.x + b.x) / 2 + nx * l.bend * dist, y: (a.y + b.y) / 2 + ny * l.bend * dist };
+            const c2 = l.arch != null ? { x: b.x, y: b.y - H } : l.arrive ? { x: b.x + l.arrive.x, y: b.y + l.arrive.y } : l.ctrl2; // a second control point makes it a cubic: leaves towards ctrl, arrives from ctrl2
+            const p0 = edgePoint(a, c, 3), p1 = edgePoint(b, c2 ?? c, 7);
+            const q = (t: number) => {
+                const u = 1 - t;
+                return c2
+                    ? { x: u ** 3 * p0.x + 3 * u * u * t * c.x + 3 * u * t * t * c2.x + t ** 3 * p1.x, y: u ** 3 * p0.y + 3 * u * u * t * c.y + 3 * u * t * t * c2.y + t ** 3 * p1.y }
+                    : { x: u * u * p0.x + 2 * u * t * c.x + t * t * p1.x, y: u * u * p0.y + 2 * u * t * c.y + t * t * p1.y };
+            };
+            const d = c2 ? `M${f(p0.x)} ${f(p0.y)} C${f(c.x)} ${f(c.y)} ${f(c2.x)} ${f(c2.y)} ${f(p1.x)} ${f(p1.y)}` : `M${f(p0.x)} ${f(p0.y)} Q${f(c.x)} ${f(c.y)} ${f(p1.x)} ${f(p1.y)}`;
+            g.querySelectorAll("path.sm-edge__hit, path.sm-edge__line").forEach((e) => e.setAttribute("d", d));
+            const m = q(l.at);
+            g.querySelector(".sm-edge__sign")?.setAttribute("transform", `translate(${f(m.x)} ${f(m.y)})`);
+            const tk = g.querySelector(".sm-edge__delay");
+            if (tk && l.delay) {
+                const t0 = q(0.28), t1 = q(0.3);
+                tk.setAttribute("transform", `translate(${f(t0.x)} ${f(t0.y)}) rotate(${f((Math.atan2(t1.y - t0.y, t1.x - t0.x) * 180) / Math.PI)})`);
+            }
+        }
+        const loopEls = [...stage.querySelectorAll<HTMLElement>("[data-loop]")];
+        function placeLoop(el: HTMLElement) {
+            const lp = data.loops.find((x) => x.id === el.dataset.loop)!;
+            const mid = (k: "x" | "y") => lp.anchor.reduce((t, id) => t + pos[id][k], 0) / lp.anchor.length + lp.offset[k];
+            el.style.left = `${((mid("x") / ST.w) * 100).toFixed(3)}%`;
+            el.style.top = `${((mid("y") / ST.h) * 100).toFixed(3)}%`;
+        }
+        const placeAll = () => { nodeEls.forEach(placeNode); edgeEls.forEach(placeEdge); loopEls.forEach(placeLoop); };
+        const save = () => { try { localStorage.setItem(data.key, JSON.stringify(pos)); } catch { /* ignore */ } };
+        placeAll();
+
+        // view = where the canvas sits: translate (x, y) in px and scale k
+        const view = { x: 0, y: 0, k: 1 };
+        const applyView = () => {
+            pan.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.k})`;
+            viewport.style.backgroundPosition = `${view.x}px ${view.y}px`;
+            viewport.style.backgroundSize = `${22 * view.k}px ${22 * view.k}px`;
+        };
+        function fit() {
+            const vw = viewport.clientWidth, vh = viewport.clientHeight;
+            const sw = stage.offsetWidth, sh = stage.offsetHeight;
+            view.k = Math.min(vw / sw, vh / sh) * 0.96;
+            view.x = (vw - sw * view.k) / 2;
+            view.y = (vh - sh * view.k) / 2;
+            applyView();
+        }
+        function zoomAt(factor: number, cx: number, cy: number) {
+            const k = Math.min(3, Math.max(0.25, view.k * factor));
+            const r = k / view.k;
+            view.x = cx - (cx - view.x) * r;
+            view.y = cy - (cy - view.y) * r;
+            view.k = k;
+            applyView();
+        }
+        const centre = () => ({ x: viewport.clientWidth / 2, y: viewport.clientHeight / 2 });
+        fit();
+        new ResizeObserver(() => fit()).observe(viewport);
+
+        viewport.addEventListener("wheel", (ev) => {
+            if (!(ev.ctrlKey || ev.metaKey)) return; // a plain wheel keeps scrolling the page
+            ev.preventDefault();
+            const r = viewport.getBoundingClientRect();
+            zoomAt(Math.exp(-ev.deltaY * 0.01), ev.clientX - r.left, ev.clientY - r.top);
+        }, { passive: false });
+        root.querySelectorAll<HTMLElement>("[data-zoom]").forEach((b) =>
+            b.addEventListener("click", () => { const c = centre(); zoomAt(b.dataset.zoom === "in" ? 1.25 : 0.8, c.x, c.y); }));
+        root.querySelector("[data-fit]")!.addEventListener("click", fit);
+        root.querySelector("[data-reset]")!.addEventListener("click", () => {
+            Object.entries(orig).forEach(([id, p]) => (pos[id] = { ...p }));
+            try { localStorage.removeItem(data.key); } catch { /* ignore */ }
+            placeAll();
+            fit();
+        });
+        root.querySelector<HTMLButtonElement>("[data-copy]")!.addEventListener("click", async (ev) => {
+            const btn = ev.currentTarget as HTMLButtonElement;
+            const text = Object.entries(pos).map(([id, p]) => `${id}: pos: { x: ${Math.round(p.x)}, y: ${Math.round(p.y)} }`).join("\n");
+            try { await navigator.clipboard.writeText(text); btn.textContent = "Copiado"; } catch { btn.textContent = "No se pudo copiar"; }
+            setTimeout(() => (btn.textContent = "Copiar posiciones"), 1600);
+        });
+
+        // drag: on a node moves it, on the background moves the canvas
+        let drag: null | { kind: "node" | "pan"; id?: string; sx: number; sy: number; ox: number; oy: number; on: boolean; pid: number } = null;
+        let justDragged = false;
+        viewport.addEventListener("pointerdown", (ev) => {
+            if ((ev.target as Element).closest(".sm__tools") || ev.button !== 0) return;
+            const n = (ev.target as Element).closest<HTMLElement>("[data-node]");
+            const id = n?.dataset.node;
+            drag = { kind: n ? "node" : "pan", id, sx: ev.clientX, sy: ev.clientY, ox: id ? pos[id].x : view.x, oy: id ? pos[id].y : view.y, on: false, pid: ev.pointerId };
+        });
+        viewport.addEventListener("pointermove", (ev) => {
+            if (!drag) return;
+            const dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy;
+            if (!drag.on) {
+                if (Math.hypot(dx, dy) < 5) return;
+                drag.on = true;
+                viewport.setPointerCapture(drag.pid);
+                viewport.classList.add("is-dragging");
+            }
+            if (drag.kind === "pan") {
+                view.x = drag.ox + dx;
+                view.y = drag.oy + dy;
+                applyView();
+            } else {
+                const unit = ST.w / (stage.offsetWidth * view.k); // stage units per screen pixel
+                pos[drag.id!] = { x: drag.ox + dx * unit, y: drag.oy + dy * unit };
+                nodeEls.filter((n) => n.dataset.node === drag!.id).forEach(placeNode);
+                edgeEls.filter((g) => data.links[g.dataset.link!].from === drag!.id || data.links[g.dataset.link!].to === drag!.id).forEach(placeEdge);
+                loopEls.forEach(placeLoop);
+            }
+        });
+        const endDrag = () => {
+            if (drag?.on) { justDragged = true; setTimeout(() => (justDragged = false), 0); if (drag.kind === "node") save(); }
+            viewport.classList.remove("is-dragging");
+            drag = null;
+        };
+        viewport.addEventListener("pointerup", endDrag);
+        viewport.addEventListener("pointercancel", endDrag);
+        document.body.appendChild(panel); // a fixed panel must sit outside any transformed ancestor
+
+        const el = (tag: string, cls: string, text: string) => {
+            const e = document.createElement(tag);
+            e.className = cls;
+            e.textContent = text;
+            return e;
+        };
+        const clear = () => {
+            stage.removeAttribute("data-focus");
+            edgeEls.forEach((e) => e.classList.remove("is-on"));
+            nodeEls.forEach((n) => {
+                n.classList.remove("is-on");
+                n.removeAttribute("data-state");
+                n.removeAttribute("data-dir");
+            });
+            loopEls.forEach((b) => b.classList.remove("is-on"));
+            scenBtns.forEach((b) => b.classList.remove("is-active"));
+        };
+        const focusNodes = (ids: string[]) => nodeEls.filter((n) => ids.includes(n.dataset.node!)).forEach((n) => n.classList.add("is-on"));
+
+        function showLink(id: string) {
+            const l = data.links[id];
+            clear();
+            stage.setAttribute("data-focus", "");
+            edgeEls.find((e) => e.dataset.link === id)?.classList.add("is-on");
+            focusNodes([l.from, l.to]);
+            panel.hidden = false;
+            panel.replaceChildren(
+                el("p", "sm__path", `${data.nodes[l.from].label} ${l.sign === "+" ? "→ hace subir →" : "→ hace bajar →"} ${data.nodes[l.to].label}`),
+                el("p", "sm__why", l.why),
+            );
+        }
+        function showNode(id: string) {
+            clear();
+            stage.setAttribute("data-focus", "");
+            const near = edgeEls.filter((e) => data.links[e.dataset.link!].from === id || data.links[e.dataset.link!].to === id);
+            near.forEach((e) => e.classList.add("is-on"));
+            focusNodes([id, ...near.flatMap((e) => [data.links[e.dataset.link!].from, data.links[e.dataset.link!].to])]);
+            panel.hidden = false;
+            panel.replaceChildren(el("p", "sm__path", data.nodes[id].label), el("p", "sm__why", data.nodes[id].note));
+        }
+        function showLoop(id: string) {
+            const lp = data.loops.find((x) => x.id === id)!;
+            clear();
+            stage.setAttribute("data-focus", "");
+            edgeEls.filter((e) => lp.links.includes(e.dataset.link!)).forEach((e) => e.classList.add("is-on"));
+            focusNodes(lp.nodes);
+            loopEls.find((b) => b.dataset.loop === id)?.classList.add("is-on");
+            panel.hidden = false;
+            panel.replaceChildren(
+                el("p", "sm__path", `${lp.n} · ${lp.name}`),
+                el("p", "sm__hint", lp.type),
+                el("p", "sm__why", lp.why),
+            );
+        }
+        function showScenario(key: string) {
+            clear();
+            const sc = data.scenarios[key];
+            scenBtns.find((b) => b.dataset.scenario === key)?.classList.add("is-active");
+            nodeEls.forEach((n) => {
+                const st = sc.states[n.dataset.node!];
+                if (!st) return; // a node left out of the scenario shows no arrow
+                n.dataset.state = st[1];
+                n.dataset.dir = st[0];
+            });
+            panel.hidden = false;
+            panel.replaceChildren(el("p", "sm__why", sc.story));
+        }
+        function reset() {
+            step = -1;
+            clear();
+            panel.hidden = true;
+            panel.replaceChildren();
+            walkBtn.textContent = "Paso a paso";
+        }
+
+        viewport.addEventListener("click", (ev) => {
+            if (justDragged || (ev.target as Element).closest(".sm__tools")) return;
+            const t = ev.target as Element;
+            const n = t.closest<HTMLElement>("[data-node]");
+            const e = t.closest<SVGGElement>("[data-link]");
+            step = -1;
+            walkBtn.textContent = "Paso a paso";
+            const lp = t.closest<HTMLElement>("[data-loop]");
+            if (lp) showLoop(lp.dataset.loop!);
+            else if (n) showNode(n.dataset.node!);
+            else if (e) showLink(e.dataset.link!);
+            else reset();
+        });
+        walkBtn.addEventListener("click", () => {
+            step += 1;
+            if (step >= data.walk.length) return reset();
+            showLink(data.walk[step]);
+            walkBtn.textContent = step === data.walk.length - 1 ? "Terminar" : `Siguiente (${step + 1}/${data.walk.length})`;
+        });
+        scenBtns.forEach((b) =>
+            b.addEventListener("click", () => {
+                step = -1;
+                walkBtn.textContent = "Paso a paso";
+                showScenario(b.dataset.scenario!);
+            }),
+        );
+    }
+
+    document.querySelectorAll<HTMLElement>("[data-sistemas]").forEach(init);
+</script>
+
+<style is:global>
+    .sm { --sm-ink: var(--text-primary, #2a2118); --sm-muted: var(--text-muted, #6b5f52); margin-top: var(--space-8, 2rem); }
+    .sm__bar { display: flex; flex-wrap: wrap; gap: var(--space-4, 1rem); align-items: center; margin-bottom: var(--space-4, 1rem); font-size: var(--text-sm); }
+    .sm__group { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .sm__btn { font: inherit; padding: 0.45em 1em; border-radius: var(--radius-pill, 9999px); border: 1px solid var(--hue-green-dark); background: var(--hue-green-dark); color: var(--paper, #fff); cursor: pointer; }
+    .sm__btn:hover { background: color-mix(in srgb, var(--hue-green-dark) 85%, black); }
+    .sm__btn--alt { background: transparent; color: var(--hue-green-dark); }
+    .sm__btn--alt:hover, .sm__btn--alt.is-active { background: color-mix(in srgb, var(--hue-green-light) 45%, var(--paper)); }
+    .sm__btn--alt.is-active { box-shadow: 0 0 0 2px var(--hue-green-mid); }
+    .sm__legend { display: flex; flex-wrap: wrap; gap: var(--space-4, 1rem); margin: 0 0 0 auto; padding: 0; list-style: none; color: var(--sm-muted); }
+    .sm__legend li { display: inline-flex; gap: 0.4em; align-items: center; }
+    .sm__legend i { width: 0.8em; height: 0.8em; border-radius: 3px; background: var(--k-fill); border: 1.5px solid var(--k-line); }
+
+    [data-kind="suelo"] { --k-fill: color-mix(in srgb, var(--hue-green-light) 55%, var(--paper)); --k-line: var(--hue-green-mid); --k-ink: var(--hue-green-dark); }
+    [data-kind="agua"] { --k-fill: color-mix(in srgb, var(--hue-blue-light) 55%, var(--paper)); --k-line: var(--hue-blue-mid); --k-ink: var(--hue-blue-dark); }
+    [data-kind="perdida"] { --k-fill: color-mix(in srgb, var(--hue-red-light) 45%, var(--paper)); --k-line: var(--hue-red-mid); --k-ink: var(--hue-red-dark); }
+    [data-kind="cultivo"] { --k-fill: color-mix(in srgb, var(--hue-purple-light) 50%, var(--paper)); --k-line: var(--hue-purple-mid); --k-ink: var(--hue-purple-dark); }
+    [data-kind="mercado"] { --k-fill: color-mix(in srgb, var(--hue-pink-light) 50%, var(--paper)); --k-line: var(--hue-pink-mid); --k-ink: var(--hue-pink-dark); }
+    [data-kind="decision"] { --k-fill: color-mix(in srgb, var(--hue-yellow-light) 60%, var(--paper)); --k-line: var(--hue-yellow-mid); --k-ink: var(--hue-yellow-dark); }
+
+    .sm-canvas { padding: var(--space-5, 1.25rem) 0 0; border-top: 1px solid var(--border-default); }
+    .sm-canvas .sm__bar { padding: 0 var(--space-6, 1.5rem); }
+    .sm__title { margin: 0 var(--space-4, 1rem) 0 0; font-size: var(--text-lg, 1.125rem); font-weight: 600; }
+    .sm__key { font-size: 0.85em; }
+    .sm__stage { position: relative; container-type: inline-size; }
+    .sm__viewport { position: relative; overflow: hidden; height: min(84vh, 960px); min-height: 520px; cursor: grab; touch-action: none; user-select: none; background-image: radial-gradient(color-mix(in srgb, var(--sm-muted, #6b5f52) 30%, transparent) 1px, transparent 1px); background-size: 22px 22px; border-bottom: 1px solid var(--border-default); }
+    .sm__viewport.is-dragging, .sm__viewport.is-dragging * { cursor: grabbing; }
+    .sm__pan { position: absolute; left: 0; top: 0; width: 100%; transform-origin: 0 0; will-change: transform; }
+    .sm-node { cursor: grab; }
+    .sm__tools { position: absolute; right: var(--space-4, 1rem); bottom: var(--space-4, 1rem); display: flex; gap: 0.35rem; z-index: 5; }
+    .sm__tool { font: inherit; font-size: var(--text-sm); min-width: 2.2rem; height: 2.2rem; padding: 0 0.7rem; border: 1px solid var(--border-default); border-radius: var(--radius-pill, 9999px); background: var(--paper); color: var(--sm-ink); cursor: pointer; box-shadow: 0 1px 4px rgb(0 0 0 / 0.1); }
+    .sm__tool:hover { background: color-mix(in srgb, var(--hue-green-light) 35%, var(--paper)); }
+
+    .sm__stage--bare { background: none; border: 0; }
+    .sm__edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+    .sm-node { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0 8px; container-type: inline-size; text-align: center; font: inherit; color: var(--k-ink); background: var(--k-fill); border: 1.5px solid var(--k-line); border-radius: 10px; cursor: pointer; transition: opacity var(--t-fast), box-shadow var(--t-fast); }
+    .sm-node:hover, .sm-node:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-line) 35%, transparent); outline: none; }
+    .sm-node__label { font-size: 7.2cqw; line-height: 1.2; font-weight: 500; }
+    .sm-node__time { font-size: 5cqw; line-height: 1.2; opacity: 0.75; font-style: italic; }
+    /* a scenario puts an arrow on each node: ▲ it goes up, ▼ it goes down; green is good for the soil, red bad */
+    .sm-node__state { display: none; position: absolute; top: -10px; right: -10px; width: 24px; height: 24px; border-radius: 50%; align-items: center; justify-content: center; font-size: 13px; color: #fff; }
+    .sm-node[data-state] .sm-node__state { display: flex; }
+    .sm-node[data-state="good"] .sm-node__state { background: var(--hue-green-dark); }
+    .sm-node[data-state="bad"] .sm-node__state { background: var(--hue-red-dark); }
+    .sm-node[data-dir="up"] .sm-node__state::before { content: "▲"; }
+    .sm-node[data-dir="down"] .sm-node__state::before { content: "▼"; }
+
+    .sm-edge__line { fill: none; stroke-width: 2.2; stroke: var(--sm-ink); }
+    .sm-edge[data-sign="minus"] .sm-edge__line { stroke: var(--hue-red-mid); }
+    .sm-edge[data-sign="plus"] .sm-edge__line { stroke: var(--hue-green-dark); }
+    .sm-edge__hit { fill: none; stroke: transparent; stroke-width: 18; cursor: pointer; }
+    .sm-edge__delay path { stroke: var(--sm-ink); stroke-width: 2; fill: none; }
+    .sm-edge__sign circle { fill: var(--paper); stroke: var(--hue-green-dark); stroke-width: 1.5; }
+    .sm-edge[data-strong] .sm-edge__line { stroke-width: 3; }
+    .sm-edge[data-strong] .sm-edge__sign text { font-size: 24px; }
+    .sm-edge__sign text { text-anchor: middle; font: 700 15px var(--sans); fill: var(--hue-green-dark); }
+    .sm-edge[data-sign="minus"] .sm-edge__sign circle { stroke: var(--hue-red-mid); }
+    .sm-edge[data-sign="minus"] .sm-edge__sign text { fill: var(--hue-red-dark); }
+
+    /* loop labels, sized with the stage like the nodes; a dark pill so they do not read as one more node */
+    .sm-loop { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 0.5cqw; padding: 0.25cqw 0.9cqw 0.25cqw 0.25cqw; white-space: nowrap; font: inherit; font-size: 0.85cqw; font-weight: 600; line-height: 1.2; color: var(--hue-green-dark); background: var(--paper); border: 0.1cqw solid var(--hue-green-dark); border-radius: 99cqw; cursor: pointer; transition: opacity var(--t-fast); }
+    .sm-loop b { display: inline-flex; align-items: center; justify-content: center; width: 1.5cqw; height: 1.5cqw; border-radius: 50%; color: var(--paper); background: var(--hue-green-dark); }
+    .sm-loop--small { padding: 0.15cqw; }
+    .sm-loop:hover, .sm-loop:focus-visible, .sm-loop.is-on { box-shadow: 0 0 0 0.3cqw color-mix(in srgb, var(--hue-green-mid) 40%, transparent); outline: none; }
+    .sm-loop.is-on { color: var(--paper); background: var(--hue-green-dark); }
+    .sm__stage[data-focus] .sm-loop:not(.is-on) { opacity: 0.25; }
+
+    /* focus: dim everything but the chosen link or node */
+    .sm__stage[data-focus] .sm-node:not(.is-on) { opacity: 0.3; }
+    .sm__stage[data-focus] .sm-edge:not(.is-on) { opacity: 0.15; }
+    .sm-edge.is-on .sm-edge__line { stroke-width: 3.6; }
+
+    .sm__panel { position: fixed; left: var(--space-5, 1.25rem); bottom: var(--space-5, 1.25rem); z-index: 20; width: min(26rem, calc(100vw - 2.5rem)); max-height: 40vh; overflow: auto; padding: var(--space-4, 1rem) var(--space-5, 1.25rem); border-left: 3px solid var(--hue-green-mid); background: var(--paper); box-shadow: 0 6px 24px rgb(0 0 0 / 0.14); border-radius: 0 var(--radius, 12px) var(--radius, 12px) 0; }
+    .sm__panel[hidden] { display: none; }
+    .sm__panel p { margin: 0; }
+    .sm__path { font-weight: 600; color: var(--sm-ink); }
+    .sm__why { margin-top: 0.35rem !important; max-width: 66ch; color: var(--sm-ink); }
+    .sm__panel > .sm__why:first-child { margin-top: 0 !important; }
+    .sm__hint { color: var(--sm-muted); }
+    .sm__note { margin-top: var(--space-4, 1rem); max-width: 70ch; font-size: var(--text-sm); color: var(--sm-muted); }
+
+    @media (max-width: 760px) { .sm__legend { margin-left: 0; } }
+</style>

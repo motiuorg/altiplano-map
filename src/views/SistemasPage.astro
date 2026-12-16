@@ -1,0 +1,22 @@
+---
+import "../styles/app.css";
+// Mapa de sistemas (experimento local): two pieces, the soil loop and, from its last node, the market side.
+// Not in the navigation and not translated yet. Each piece is a data file (src/data/sistemas*.yaml) drawn by
+// components/SistemaMapa.astro; geometry in src/lib/sistemas.ts.
+import Layout from "@motiu/design/components/Layout.astro";
+import SistemaMapa from "../components/SistemaMapa.astro";
+import { loadSistemas } from "../lib/sistemas";
+import { pick } from "../lib/portfolio";
+import type { Lang } from "../lib/i18n";
+
+export interface Props {
+    lang?: Lang;
+}
+const { lang = "es" } = Astro.props;
+const first = loadSistemas("sistemas.yaml");
+---
+
+<Layout title={`${pick(first.title, lang)} · Altiplano Estepario`} description={pick(first.intro, lang)} current="sistemas" lang={lang}>
+    <SistemaMapa file="sistemas.yaml" id="suelo" lang={lang} />
+    <SistemaMapa file="sistemas-mercado.yaml" id="mercado" lang={lang} />
+</Layout>

@@ -1,0 +1,327 @@
+# Mapa de sistemas, segunda pieza (/sistemas/): cómo se vende la cosecha. Parte de "Cantidad y calidad de la
+# cosecha", el último nodo del mapa del suelo (sistemas.yaml), y vuelve a "Prácticas regenerativas", que resume las decisiones del mapa del suelo.
+#
+# Escrito a partir de la explicación de cómo funciona la venta en el Altiplano (Andrea Farias, diciembre de 2026):
+#  - Hay dos canales: la finca con marca propia vende directo, o vende a través de una comercializadora.
+#  - Si la comercializadora logra precios más altos con compradores que valoran lo regenerativo, puede pagar más.
+#  - Si tiene circulante o crédito para la campaña, puede comprar más y en mejores condiciones, y captura más producto.
+#  - Si no, a veces el agricultor regenerativo vende a una cooperativa normal: no captura el sobreprecio, pero cobra
+#    en el momento y con mejores términos, y muchas veces lo prefiere.
+# Una primera versión suponía que más cantidad y calidad atraen directamente a más compradores. No es así: los
+# compradores regen son un factor externo, y lo que decide si les llega producto es a qué canal vende el agricultor.
+#
+# Supuestos míos, a confirmar: (1) que lo que vende la comercializadora a compradores regen le facilita conseguir
+# crédito para la campaña siguiente (flecha Producto capturado → Circulante, con retraso); (2) cómo funciona la venta
+# directa, que casi no está desarrollada. Fuera por ahora: la venta a cooperativas convencionales, costes de las prácticas, transformación
+# en el territorio, subvenciones y pagos por servicios. No cita nombres de empresas ni cifras de contratos: la página
+# es pública y esos datos son de los proyectos.
+#
+# `pos`, `bend`, `at`, `sign`, `delay` y `states`: como en sistemas.yaml.
+
+eyebrow: { es: "Mapa de sistemas · borrador", en: "Systems map · draft" }
+title: { es: "Cómo se vende la cosecha", en: "How the harvest is sold" }
+intro:
+  es: "La finca vende su cosecha a través de una comercializadora. La comercializadora puede pagar más si hay sobreprecio regenerativo, pero para comprar y pagar rápido necesita crédito de campaña. Lo que cobra la finca vuelve a las prácticas regenerativas, que alimentan la siguiente cosecha y son lo que se certifica."
+  en: "The farm sells its harvest through a marketing company. The marketing company can pay more if there is a regenerative premium, but to buy and pay quickly it needs campaign credit. What the farm earns returns to regenerative practices, which feed the next harvest and are what gets certified."
+footnote:
+  es: "Borrador: refleja cómo funciona la venta según la experiencia del proyecto. El crédito de la comercializadora está todavía poco desarrollado. La venta directa con marca propia y la venta a cooperativas quedan fuera por ahora."
+  en: "Draft: reflects how selling works according to the project's experience. The marketing company's credit is still thinly developed. Direct sales under own brand and sales to cooperatives are left out for now."
+
+stage: { w: 3400, h: 2400 }
+box: { w: 330, h: 130 }
+frame: false
+curve: -0.2
+
+kinds:
+  cultivo: { es: "Cosecha", en: "Harvest" }
+  mercado: { es: "Venta y precio", en: "Sales and price" }
+  agua: { es: "Crédito e inversión", en: "Credit and investment" }
+  suelo: { es: "Ingreso", en: "Income" }
+  decision: { es: "Lo que decide la gente", en: "What people decide" }
+
+nodes:
+  cosecha:
+    label: { es: "Cantidad y calidad de la cosecha", en: "Quantity and quality of the harvest" }
+    time: { es: "viene del mapa del suelo", en: "comes from the soil map" }
+    kind: cultivo
+    pos: { x: 1300, y: 1190 }
+    note: { es: "Lo que la finca tiene para vender. Si llega a la comercializadora depende de que al agricultor le convenga venderle. Cambia lo que se cobra y cuándo.", en: "What the farm has to sell. Whether it reaches the marketing company depends on the farmer finding it worthwhile to sell to it. It changes what is paid and when." }
+  precio:
+    label: { es: "Sobreprecio regenerativo", en: "Regenerative premium" }
+    time: { es: "lo que paga de más el mercado regen", en: "what the regenerative market pays on top" }
+    kind: mercado
+    pos: { x: 1300, y: 610 }
+    note: { es: "Lo que pagan de más los compradores que valoran lo regenerativo. Si es más alto, la comercializadora puede pagar más a las fincas. No sube porque haya más cosecha: viene por dos vías: de compradores comprometidos, que pagan por las prácticas, y de las marcas locales, que pagan los consumidores.", en: "What buyers who value regenerative products pay on top. If it is higher, the marketing company can pay farms more. It does not rise just because there is more harvest: it comes through two routes: committed buyers, who pay for the practices, and local brands, which consumers pay for." }
+  capturado:
+    label: { es: "Cosecha captada frente a precios regen", en: "Harvest captured versus regen prices" }
+    time: { es: "lo que llega, según lo que se paga", en: "what arrives, depending on what is paid" }
+    kind: mercado
+    pos: { x: 1738, y: 762 }
+    note: { es: "La parte de la cosecha que llega a la comercializadora, medida frente a lo que la finca podría cobrar por ella. Que una finca sea regenerativa no basta: compara el sobreprecio regen que le ofrece la comercializadora con el pago rápido y los buenos términos de otros compradores, y vende a quien le conviene más. Es la cosecha que luego se puede ofrecer a compradores que pagan por lo regen.", en: "The part of the harvest that reaches the marketing company, measured against what the farm could earn for it. A farm being regenerative is not enough: it compares the regen premium the marketing company offers with the quick payment and good terms of other buyers, and sells to whoever suits it best. It is the harvest that can then be offered to buyers who pay for regenerative." }
+  circulante:
+    label: { es: "Crédito de campaña e inversión", en: "Campaign credit and investment" }
+    time: { es: "hay que tenerlo antes de comprar e invertir", en: "needed before buying and investing" }
+    kind: agua
+    pos: { x: 2450, y: 1250 }
+    note: { es: "El dinero que la comercializadora necesita para comprar la cosecha antes de venderla, y para invertir en el territorio, por ejemplo en transformación. Con crédito puede comprar más, en mejores condiciones y pagar antes. Sin él, compra menos y paga más tarde, y el territorio transforma menos.", en: "The money the marketing company needs to buy the harvest before selling it, and to invest in the territory, for example in processing. With credit it can buy more, on better terms and pay sooner. Without it, it buys less and pays later, and the territory processes less." }
+  pago:
+    label: { es: "Pago rápido y buenos términos al agricultor", en: "Quick payment and good terms for the farmer" }
+    time: { es: "pesa tanto como el precio", en: "weighs as much as the price" }
+    kind: mercado
+    pos: { x: 2330, y: 1000 }
+    note: { es: "Cobrar en el momento, o con plazos buenos. Para el agricultor puede pesar tanto como el precio: a veces prefiere cobrar enseguida aunque sea menos.", en: "Being paid on the spot, or on good terms. For the farmer it can weigh as much as the price: sometimes they prefer to be paid right away even if it is less." }
+  certificacion:
+    label: { es: "Certificación regenerativa", en: "Regenerative certification" }
+    time: { es: "demuestra lo que hace la finca", en: "proves what the farm does" }
+    kind: mercado
+    pos: { x: 1300, y: 1650 }
+    note: { es: "Poder demostrar qué prácticas hay detrás del producto. Sin ella, el valor regenerativo es una afirmación que el mercado no puede comprobar. Hoy hay muchas visiones de lo regenerativo, y unificar criterios es parte del reto. Una certificación que el mercado no reconoce no sirve. Lo que se acredita son las prácticas regenerativas de la finca.", en: "Being able to show which practices lie behind the product. Without it, the regenerative value is a claim the market cannot check. There are many views of what regenerative means today, and aligning criteria is part of the challenge. A certification the market does not recognise is worth nothing. What gets certified is the farm's regenerative practices." }
+  campcert:
+    label: { es: "Campañas de promoción de la certificación regenerativa", en: "Campaigns promoting the regenerative certification" }
+    time: { es: "dan a conocer la certificación y la producción regen", en: "make the certification and regenerative production known" }
+    kind: decision
+    pos: { x: 862, y: 1498 }
+    note: { es: "Comunicación hacia compradores y mercado para dar a conocer la certificación y cómo se produce de forma regenerativa, con historias, contenidos y presencia ante compradores grandes. Es una decisión, y cuesta dinero y tiempo. Sin ella, el valor regenerativo puede existir en la finca y no llegar a nadie.", en: "Communication to buyers and the market to make the certification and how regenerative production works known, through stories, content and presence before large buyers. It is a decision, and it costs money and time. Without it, regenerative value can exist on the farm and reach no one." }
+  campmarcas:
+    label: { es: "Campañas de promoción de las marcas locales", en: "Campaigns promoting the local brands" }
+    time: { es: "dan a conocer los productos y las marcas del territorio", en: "make the territory's products and brands known" }
+    kind: decision
+    pos: { x: 130, y: 450 }
+    note: { es: "Comunicación hacia los consumidores para dar a conocer las marcas del territorio y sus productos: historias, presencia en tiendas y en medios. Es una decisión, y cuesta dinero y tiempo. Sin ella, una marca local puede existir y no ser reconocida por quien compra.", en: "Communication to consumers to make the territory's brands and products known: stories, presence in shops and in the media. It is a decision, and it costs money and time. Without it, a local brand can exist and not be recognised by those who buy." }
+  valorp:
+    label: { es: "Valor de las prácticas regenerativas reconocido", en: "Recognised value of regenerative practices" }
+    time: { es: "lo que el mercado sabe de cómo se produce", en: "what the market knows about how it is produced" }
+    kind: mercado
+    pos: { x: 680, y: 1130 }
+    note: { es: "Que compradores grandes conozcan y valoren cómo se produce: las prácticas, lo que las certifica y lo que cambian en el territorio. Es el valor que mueve a una corporación a comprometerse. Una certificación que nadie conoce no vale nada.", en: "Large buyers knowing and valuing how it is produced: the practices, what certifies them and what they change in the territory. It is the value that moves a corporation to commit. A certification nobody knows about is worth nothing." }
+  valorm:
+    label: { es: "Valor de las marcas locales", en: "Value of local brands" }
+    time: { es: "lo que el consumidor reconoce del territorio", en: "what the consumer recognises about the territory" }
+    kind: mercado
+    pos: { x: 450, y: 250 }
+    note: { es: "Que el consumidor conozca y prefiera las marcas del territorio. Es distinto del valor de las prácticas, que mueve a las corporaciones: aquí el cliente compra una marca, no solo una certificación. Se construye con campañas y con productos con marca propia, y a la vez hace más fácil venderlos. Es una de las dos vías por las que sube el sobreprecio.", en: "Consumers knowing and preferring the territory's brands. It is different from the value of practices, which moves corporations: here the customer buys a brand, not only a certification. It is built through campaigns and own-brand products, and in turn makes them easier to sell. It is one of the two routes by which the premium rises." }
+  compradores:
+    label: { es: "Compradores corporativos comprometidos", en: "Committed corporate buyers" }
+    time: { es: "contratos de varios años", en: "multi-year contracts" }
+    kind: mercado
+    pos: { x: 862, y: 762 }
+    note: { es: "Corporaciones que se comprometen a comprar durante varios años, a menudo en blanco, sin marca propia. Dan un sobreprecio más estable, y lo pagan por las prácticas, no por una marca. No llegan solos: dependen de que valoren las prácticas regenerativas y de la capacidad comercial de la comercializadora.", en: "Corporations that commit to buy over several years, often white label, without an own brand. They give a steadier premium, paid for the practices, not for a brand. They do not arrive on their own: they depend on valuing the regenerative practices and on the marketing company's commercial capacity." }
+  equipo:
+    label: { es: "Equipo formado y arraigado", en: "Skilled team with local roots" }
+    time: { es: "trabajadores formados, con pasión por el territorio", en: "trained workers who care about the landscape" }
+    kind: decision
+    pos: { x: 700, y: 80 }
+    note: { es: "Las personas que sostienen la comercialización: formadas en vender, gestionar calidad y logística, y con pasión por el territorio. Sin ellas la capacidad comercial no crece.", en: "The people who carry the marketing work: trained in sales, quality and logistics, and committed to the landscape. Without them commercial capacity does not grow." }
+  fondos:
+    label: { es: "Fondos semilla y de crecimiento", en: "Seed and growth funding" }
+    time: { es: "para arrancar y para escalar", en: "to get started and to scale" }
+    kind: agua
+    pos: { x: 1700, y: 80 }
+    note: { es: "El capital que permite poner en marcha la actividad comercial antes de que dé ingresos, y ampliarla cuando funciona: equipo, marca, almacén y logística.", en: "The capital that gets commercial activity going before it earns income, and expands it once it works: team, brand, storage and logistics." }
+  capacidad:
+    label: { es: "Capacidad comercial", en: "Commercial capacity" }
+    time: { es: "equipo, relaciones y logística", en: "team, relationships and logistics" }
+    kind: decision
+    pos: { x: 1200, y: 180 }
+    note: { es: "Lo que la comercializadora puede hacer: llegar a compradores, negociar, cumplir con volúmenes y calidades, almacenar y mover producto. De ella depende que haya compradores comprometidos, y crece con los ingresos de la comercializadora. Es un nodo amplio, que puede partirse más adelante si hace falta.", en: "What the marketing company is able to do: reach buyers, negotiate, meet volumes and qualities, store and move product. Committed buyers depend on it, and it grows with the marketing company's income. It is a broad node, which can be split later if needed." }
+  mblanca:
+    label: { es: "Ventas en marca blanca", en: "White-label sales" }
+    time: { es: "volumen y compradores grandes, con menos margen", en: "volume and large buyers, with less margin" }
+    kind: mercado
+    pos: { x: 1800, y: 180 }
+    note: { es: "El producto que la comercializadora vende a corporaciones sin marca propia, para que lo comercialicen con la suya. Da volumen y ventas seguras, con menos margen por unidad que la marca propia. Es lo que más ingresos le aporta hoy. Depende de que haya producto captado y de compradores comprometidos.", en: "The product the marketing company sells to corporations without an own brand, for them to sell under theirs. It brings volume and secure sales, with less margin per unit than an own brand. It is what brings in most income today. It depends on there being captured product and on committed buyers." }
+  ingresocom:
+    label: { es: "Ingresos y ganancias de la comercializadora", en: "Marketing company's income and profit" }
+    time: { es: "lo que entra y lo que queda tras costes", en: "what comes in and what is left after costs" }
+    kind: suelo
+    pos: { x: 2450, y: 800 }
+    note: { es: "Lo que entra a la comercializadora al vender el producto captado, y lo que le queda cuando se descuentan sus costes. Llega después de comprar, por eso el crédito de campaña hay que tenerlo antes. Viene de las ventas en blanco a corporaciones y de las ventas con marca propia, y depende de la capacidad de transformación del territorio, que deja más valor dentro. La capacidad comercial no actúa directamente: se alimenta de estos ingresos y, a través del bucle principal, lleva a más compradores y mejor precio. Es lo que puede reinvertir en capacidad comercial y en crédito de campaña.", en: "What comes into the marketing company when it sells the captured product, and what is left once its costs are deducted. It arrives after buying, which is why campaign credit is needed beforehand. It comes from white-label sales to corporations and own-brand sales, and depends on the territory's processing capacity, which keeps more value within. Commercial capacity does not act directly: it is fed by this income and, through the main loop, leads to more buyers and a better price. It is what it can reinvest in commercial capacity and in campaign credit." }
+  valorret:
+    label: { es: "Más valor retenido en el territorio", en: "More value kept in the landscape" }
+    time: { es: "lo que se queda en fincas y comercializadora", en: "what stays with farms and the trading company" }
+    kind: suelo
+    pos: { x: 2900, y: 1050 }
+    note: { es: "Lo que ganan las fincas y lo que gana la comercializadora, juntos: el valor que se queda en el territorio en vez de irse con intermediarios o con las corporaciones.", en: "What the farms earn and what the trading company earns, together: the value that stays in the landscape instead of leaving with intermediaries or corporations." }
+  transformacion:
+    label: { es: "Capacidad de transformación del territorio", en: "Territory's processing capacity" }
+    time: { es: "plantas, equipos y oficio local", en: "plants, equipment and local skills" }
+    kind: decision
+    pos: { x: 2750, y: 550 }
+    note: { es: "Poder transformar la cosecha cerca de donde se produce: descascarar, procesar, envasar. Cuanta más transformación hay en el territorio, más valor se queda en él. Es una inversión y se construye despacio.", en: "Being able to process the harvest close to where it is grown: shelling, processing, packaging. The more processing there is in the territory, the more value stays in it. It is an investment and it is built slowly." }
+  marca:
+    label: { es: "Ventas con marca propia", en: "Own-brand sales" }
+    time: { es: "decide quién se queda con el margen", en: "decides who keeps the margin" }
+    kind: mercado
+    pos: { x: 2400, y: 350 }
+    note: { es: "Vender con marca propia deja más margen por unidad, pero pide capacidad comercial, construir la marca y comunicarla. Vender en blanco a corporaciones da volumen y compradores grandes, con menos margen y sin que el nombre del territorio llegue al cliente. Cómo se reparte entre las dos vías es una decisión estratégica.", en: "Selling under an own brand leaves more margin per unit, but takes commercial capacity, building the brand and communicating it. Selling white label to corporations brings volume and large buyers, with less margin and without the territory's name reaching the customer. How the two routes are balanced is a strategic decision." }
+  ingreso:
+    label: { es: "Ingreso de la finca", en: "Farm income" }
+    time: { es: "entra cada campaña", en: "comes in every season" }
+    kind: suelo
+    pos: { x: 1920, y: 1130 }
+    note: { es: "Lo que entra a la finca a través de la comercializadora. Es lo que decide si hay margen para sostener las prácticas. Subvenciones y pagos por servicios no están en el mapa todavía.", en: "What comes into the farm through the marketing company. It decides whether there is room to sustain the practices. Subsidies and payments for services are not on the map yet." }
+  cuidar:
+    label: { es: "Prácticas regenerativas", en: "Regenerative practices" }
+    time: { es: "dan fruto en años", en: "pay off over years" }
+    kind: decision
+    pos: { x: 1738, y: 1498 }
+    note: { es: "Resume el mapa del suelo: cobertura, ganado bien llevado, obras del agua, menos laboreo. Con los años mejoran la cosecha, y son lo que se certifica.", en: "A summary of the soil map: plant cover, well-managed livestock, water works, less tillage. Over the years they improve the harvest, and they are what gets certified." }
+
+links:
+  - { id: cmp-vp, from: campcert, to: valorp, sign: "+", bend: -0.2,
+      why: { es: "Una certificación o una forma de producir que nadie conoce no se valora. Las campañas la hacen visible para compradores.", en: "A certification or a way of producing that nobody knows about is not valued. Campaigns make it visible to buyers." } }
+  - { id: co-vp, from: cosecha, to: valorp, sign: "+",
+      why: { es: "Una cosecha de más cantidad y mejor calidad es la prueba que el mercado ve de las prácticas: es lo que se prueba, se compara y se cuenta. Es un supuesto a confirmar.", en: "A harvest of greater quantity and better quality is the proof the market sees of the practices: it is what is tasted, compared and talked about. This is an assumption to confirm." } }
+  - { id: vp-cm, from: valorp, to: compradores, sign: "+", bend: -0.12,
+      why: { es: "Cuando los compradores entienden y valoran las prácticas, se comprometen a comprar durante varios años.", en: "When buyers understand and value the practices, they commit to buying over several years." } }
+  - { id: cmp-vm, from: campmarcas, to: valorm, sign: "+", bend: 0.4,
+      why: { es: "Las campañas construyen el conocimiento y el cariño por las marcas del territorio.", en: "Campaigns build awareness of and affection for the territory's brands." } }
+  - { id: ma-vm, from: marca, to: valorm, sign: "+", bend: 0.2,
+      why: { es: "Cada producto con marca propia que llega al consumidor suma reconocimiento a la marca del territorio.", en: "Every own-brand product that reaches the consumer adds recognition to the territory's brand." } }
+  - { id: vm-ma, from: valorm, to: marca, sign: "+", bend: 0.2,
+      why: { es: "Una marca conocida es más fácil de vender, y eso anima a destinar más producto a marca propia. Es un círculo que se refuerza.", en: "A known brand is easier to sell, which encourages putting more product under the own brand. It is a self-reinforcing circle." } }
+  - { id: cp-mb, from: capacidad, to: mblanca, sign: "+",
+      why: { es: "Vender en blanco también pide capacidad comercial: negociar contratos con corporaciones, cumplir volúmenes y plazos. Pesa menos que en la marca propia, que exige además construir y sostener la marca.", en: "Selling white label also takes commercial capacity: negotiating contracts with corporations, meeting volumes and deadlines. It weighs less than for the own brand, which also takes building and sustaining the brand." } }
+  - { id: cp-ma, from: capacidad, to: marca, sign: "+", strong: true, bend: -0.3,
+      why: { es: "Vender con marca propia exige saber llegar a clientes, distribuir y sostener la marca. Es capacidad comercial, antes que transformación.", en: "Selling under an own brand takes knowing how to reach customers, distribute and sustain the brand. It is commercial capacity, before it is processing." } }
+  - { id: cp-cm, from: capacidad, to: compradores, sign: "+", bend: 0.2,
+      why: { es: "Conseguir y mantener compradores comprometidos exige equipo, relaciones y capacidad de cumplir con lo que se promete.", en: "Winning and keeping committed buyers takes a team, relationships and the ability to deliver what is promised." } }
+  - { id: co-ca, from: cosecha, to: capturado, sign: "+",
+      why: { es: "Cuanta más cosecha, más hay que se puede captar. Pero que haya producto no significa que llegue a la comercializadora: depende de lo que ofrezca frente a las otras opciones.", en: "The more harvest, the more there is to capture. But having product does not mean it reaches the marketing company: it depends on what it offers compared with the other options." } }
+  - { id: pr-ca, from: precio, to: capturado, sign: "+", bend: -0.12,
+      why: { es: "Un precio regen más alto permite a la comercializadora pagar más, y eso atrae a las fincas.", en: "A higher regenerative price lets the marketing company pay more, and that attracts farms." } }
+  - { id: pa-ca, from: pago, to: capturado, sign: "+",
+      why: { es: "Pagar rápido y con buenos términos pesa tanto como el precio: a veces más. Es lo que el agricultor valora al decidir a quién vender.", en: "Paying quickly and on good terms weighs as much as price: sometimes more. It is what the farmer values when deciding who to sell to." } }
+  - { id: cm-ci, from: compradores, to: circulante, sign: "+", ctrl: { x: -600, y: 1500 }, ctrl2: { x: 2300, y: 2700 },
+      why: { es: "Los compradores corporativos con contratos de varios años dan a la comercializadora ventas previsibles, y con ellas se puede conseguir crédito de campaña e inversión. Es un supuesto a confirmar.", en: "Corporate buyers on multi-year contracts give the trading company predictable sales, and those make it easier to secure campaign credit and investment. This is an assumption to confirm." } }
+  - { id: ci-pa, from: circulante, to: pago, sign: "+",
+      why: { es: "Con crédito de campaña la comercializadora puede pagar al momento, adelantar campaña y ofrecer mejores términos. Sin él no puede competir en eso.", en: "With campaign credit the marketing company can pay on the spot, advance the campaign and offer better terms. Without it, it cannot compete on that." } }
+  - { id: ca-ma, from: capturado, to: marca, sign: "+",
+      why: { es: "La cosecha captada también alimenta las ventas con marca propia: la comercializadora destina parte del producto que capta a vender con su marca, y no solo en blanco.", en: "The captured harvest also feeds own-brand sales: the marketing company puts part of the product it captures into selling under its own brand, not only white label." } }
+  - { id: cm-mb, from: compradores, to: mblanca, sign: "+",
+      why: { es: "Las corporaciones comprometidas compran en blanco, con contratos de varios años. Es un supuesto a confirmar.", en: "Committed corporations buy white label, under multi-year contracts. This is an assumption to confirm." } }
+  - { id: cm-pr, from: compradores, to: precio, sign: "+", bend: -0.12,
+      why: { es: "Un comprador comprometido paga un sobreprecio más alto y más estable que el mercado general.", en: "A committed buyer pays a higher and steadier premium than the general market." } }
+  - { id: ca-mb, from: capturado, to: mblanca, sign: "+", bend: 0.2,
+      why: { es: "Cuanto más producto capta la comercializadora, más tiene para vender en blanco. Es el canal por el que sale la mayor parte.", en: "The more product the marketing company captures, the more it has to sell white label. It is the channel through which most of it leaves." } }
+  - { id: mb-ig, from: mblanca, to: ingresocom, sign: "+",
+      why: { es: "Cada venta en blanco entra como ingreso, con un margen más bajo que la marca propia.", en: "Every white-label sale comes in as income, at a lower margin than an own brand." } }
+  - { id: ig-pr, from: ingresocom, to: precio, sign: "+",
+      why: { es: "El sobreprecio regenerativo sale de lo que la comercializadora logra cobrar en sus ventas, tanto en blanco a corporaciones como con marca propia. Cuanto más ingresa y gana, más puede sostener y negociar un sobreprecio.", en: "The regenerative premium comes from what the marketing company manages to charge in its sales, both white label to corporations and under its own brand. The more it earns, the more it can sustain and negotiate a premium." } }
+  - { id: ce-cmc, from: certificacion, to: campcert, sign: "+",
+      why: { es: "Las campañas de promoción de la certificación parten de ella: sin una certificación que demuestre las prácticas, no hay nada que promover. Cuanto más sólida y reconocible es, más se puede comunicar.", en: "The campaigns promoting the certification start from it: without a certification that proves the practices, there is nothing to promote. The more solid and recognisable it is, the more can be communicated." } }
+  - { id: cp-cmm, from: capacidad, to: campmarcas, sign: "+", bend: 0.15,
+      why: { es: "Las campañas de marcas locales también dependen del equipo, la distribución y las relaciones de la comercializadora para llegar a los consumidores.", en: "The local-brand campaigns also depend on the marketing company's team, distribution and relationships to reach consumers." } }
+  - { id: in-vr, from: ingreso, to: valorret, sign: "+", bend: 0.3,
+      why: { es: "Lo que ganan las fincas es la parte del valor que se queda en el territorio de forma más directa.", en: "What the farms earn is the most direct part of the value that stays in the landscape." } }
+  - { id: ig-vr, from: ingresocom, to: valorret, sign: "+", ctrl: { x: 3500, y: 60 }, ctrl2: { x: 3500, y: 800 },
+      why: { es: "Lo que gana la comercializadora se queda en el territorio si se reinvierte aquí y no se reparte fuera.", en: "What the trading company earns stays in the landscape if it is reinvested here and not paid out elsewhere." } }
+  - { id: vr-fo, from: valorret, to: fondos, sign: "+", delay: true, ctrl: { x: 2900, y: 2900 }, ctrl2: { x: -1100, y: 2700 },
+      why: { es: "Parte del valor que se queda en el territorio puede volver como fondos semilla y de crecimiento para nuevas iniciativas comerciales. Tarda en acumularse. Es un supuesto a confirmar.", en: "Part of the value that stays in the landscape can return as seed and growth funding for new commercial initiatives. It takes time to build up. This is an assumption to confirm." } }
+  - { id: eq-cp, from: equipo, to: capacidad, sign: "+",
+      why: { es: "Un equipo formado y arraigado conoce el producto, cuida las relaciones y cumple lo que promete: eso es capacidad comercial.", en: "A skilled team with local roots knows the produce, looks after relationships and delivers what it promises: that is commercial capacity." } }
+  - { id: fo-cp, from: fondos, to: capacidad, sign: "+",
+      why: { es: "Los fondos semilla y de crecimiento permiten contratar, invertir y sostener la actividad hasta que las ventas la paguen.", en: "Seed and growth funding makes it possible to hire, invest and sustain the activity until sales pay for it." } }
+  - { id: ic-cp, from: ingresocom, to: capacidad, sign: "+", delay: true, arch: 0.45,
+      why: { es: "Con ingresos la comercializadora puede contratar equipo, mejorar la logística y sostener sus relaciones con compradores. Es un supuesto a confirmar.", en: "With income the marketing company can hire staff, improve logistics and sustain its relationships with buyers. This is an assumption to confirm." } }
+  - { id: ig-ci, from: ingresocom, to: circulante, sign: "+", bend: -0.1, delay: true,
+      why: { es: "Lo que gana la comercializadora es lo que puede reinvertir en crédito de campaña, o respaldar para conseguirlo. Es un supuesto a confirmar.", en: "What the marketing company earns is what it can reinvest as campaign credit, or back in order to obtain it. This is an assumption to confirm." } }
+  - { id: ci-tr, from: circulante, to: transformacion, sign: "+", bend: -0.2, delay: true,
+      why: { es: "El crédito permite invertir en plantas, equipos y oficio local. Es lo que hace crecer la capacidad de transformación del territorio, y tarda en dar resultado.", en: "Credit makes it possible to invest in plants, equipment and local skills. It is what grows the territory's processing capacity, and it takes time to pay off." } }
+  - { id: tr-ga, from: transformacion, to: ingresocom, sign: "+", bend: -0.2,
+      why: { es: "Transformar en el territorio añade valor al producto, y una parte de ese valor se queda en la comercializadora.", en: "Processing in the territory adds value to the product, and part of that value stays with the marketing company." } }
+  - { id: ma-ga, from: marca, to: ingresocom, sign: "+", strong: true,
+      why: { es: "Con marca propia el margen por unidad es mayor que vendiendo en blanco. Pide más inversión y más tiempo.", en: "Under an own brand the margin per unit is higher than selling white label. It takes more investment and time." } }
+  - { id: ca-in, from: capturado, to: ingreso, sign: "+", bend: -0.12,
+      why: { es: "Lo que se vende a través de la comercializadora llega a precio regen, si ella lo ha conseguido.", en: "What is sold through the marketing company arrives at a regenerative price, if it has secured one." } }
+  - { id: in-cu, from: ingreso, to: cuidar, sign: "+", bend: -0.12,
+      why: { es: "Con margen se sostienen y amplían las prácticas; sin margen, no. Cierra el círculo con el mapa anterior.", en: "With a margin the practices are sustained and extended; without one, they are not. It closes the circle with the previous map." } }
+  - { id: cu-co, from: cuidar, to: cosecha, sign: "+", delay: true,
+      why: { es: "Las prácticas regenerativas mejoran los cultivos y la cosecha, pero se nota en años. Es el enlace con el mapa anterior.", en: "Regenerative practices improve the crops and the harvest, but it shows over years. It is the link back to the previous map." } }
+  - { id: cu-ce, from: cuidar, to: certificacion, sign: "+", bend: -0.12,
+      why: { es: "Lo que se certifica son las prácticas: sin ellas no hay nada que acreditar.", en: "What gets certified is the practice: without it there is nothing to attest." } }
+
+scenarios:
+  con:
+    label: { es: "La comercializadora tiene crédito de campaña", en: "The marketing company has campaign credit" }
+    story: { es: "Con crédito de campaña, la comercializadora compra más y paga al momento y con buenos términos. Así captura más producto de las fincas. Más producto vendido a compradores regen le da ingresos y le facilita financiar la campaña siguiente. Llega más ingreso a la finca, y hay margen para sostener las prácticas regenerativas, que mejoran la cosecha y refuerzan la certificación.", en: "With campaign credit, the marketing company buys more and pays on the spot and on good terms. So it captures more product from the farms. More product sold to regenerative buyers brings it income and makes it easier to finance the next campaign. More income reaches the farm, and there is room to sustain the regenerative practices, which improve the harvest and strengthen certification." }
+    states: { circulante: [up, good], pago: [up, good], capturado: [up, good], mblanca: [up, good], ingresocom: [up, good], ingreso: [up, good], cuidar: [up, good], cosecha: [up, good] }
+  sin:
+    label: { es: "La comercializadora no tiene crédito de campaña", en: "The marketing company has no campaign credit" }
+    story: { es: "Sin crédito de campaña, la comercializadora compra menos y paga tarde. Al agricultor, que necesita cobrar, le atrae menos venderle, y la comercializadora captura menos producto. Vende menos a compradores regen, gana menos y le cuesta más financiar la campaña. Es un círculo que se refuerza hacia abajo: llega menos ingreso a la finca y cuesta más sostener las prácticas.", en: "Without campaign credit, the marketing company buys less and pays late. The farmer, who needs to be paid, is less drawn to sell to it, and it captures less product. It sells less to regenerative buyers, earns less and finds it harder to finance the campaign. It is a circle that reinforces itself downwards: less income reaches the farm and it is harder to sustain the practices." }
+    states: { circulante: [down, bad], pago: [down, bad], capturado: [down, bad], mblanca: [down, bad], ingresocom: [down, bad], }
+
+# Orden de "Paso a paso": a dónde va la cosecha, de dónde sale el sobreprecio, el crédito de campaña, y el regreso al suelo.
+walk: [co-ca, cmp-vp, co-vp, vp-cm, vr-fo, eq-cp, fo-cp, cp-cm, cmp-vm, cp-ma, cp-mb, ma-vm, vm-ma, pr-ca, cm-ci, ci-pa, pa-ca, ca-mb, cm-mb, ca-ma, mb-ig, cm-pr, in-vr, ig-vr, ic-cp, tr-ga, ma-ga, ig-ci, ce-cmc, cp-cmm, ig-pr, ci-tr, ca-in, in-cu, cu-co, cu-ce]
+
+# Bucles con nombre en el mapa (el número es el orden en esta lista).
+loops:
+  - id: premia
+    name: { es: "El mercado premia regenerar", en: "The market rewards regeneration" }
+    paths: [[precio, capturado, ingreso, cuidar, certificacion, campcert, valorp, compradores]]
+    anchor: [compradores, cuidar]
+    offset: { x: 30, y: -250 }
+    why: { es: "El sobreprecio atrae cosecha y deja ingreso en la finca, que sostiene las prácticas. La certificación las demuestra, las campañas las dan a conocer y el mercado que las valora trae compradores que sostienen el sobreprecio.", en: "The premium draws harvest and leaves income on the farm, which sustains the practices. Certification proves them, campaigns make them known and a market that values them brings buyers who sustain the premium." }
+  - id: valor
+    name: { es: "El valor que se queda y vuelve", en: "Value that stays and returns" }
+    paths: [[capacidad, mblanca, ingresocom, valorret, fondos], [capacidad, marca, ingresocom, valorret, fondos], [precio, capturado, ingreso, valorret, fondos, capacidad, compradores]]
+    anchor: [certificacion]
+    offset: { x: 300, y: 450 }
+    why: { es: "El valor que se queda en el territorio, en las fincas y en la comercializadora, puede volver como fondos semilla y de crecimiento que amplían la capacidad comercial. Es un supuesto a confirmar.", en: "Value that stays in the landscape, on farms and in the trading company, can return as seed and growth funding that expands commercial capacity. This is an assumption to confirm." }
+  - id: pago
+    name: { es: "Pagar rápido", en: "Paying fast" }
+    paths: [[capturado, mblanca, ingresocom, circulante, pago], [capturado, marca, ingresocom, circulante, pago]]
+    anchor: [pago, transformacion]
+    offset: { x: -20, y: 0 }
+    why: { es: "Los ingresos facilitan crédito de campaña, el crédito permite pagar pronto y en buenos términos, y así llega más cosecha a la comercializadora.", en: "Income makes campaign credit easier, credit allows fast payment on good terms, and so more harvest reaches the trading company." }
+  - id: compradores
+    name: { es: "Compradores y capacidad", en: "Buyers and capacity" }
+    paths: [[compradores, mblanca, ingresocom, capacidad]]
+    anchor: [capacidad, compradores]
+    offset: { x: 230, y: 200 }
+    why: { es: "Los compradores comprometidos dan ventas, las ventas financian capacidad comercial y esa capacidad consigue y mantiene compradores.", en: "Committed buyers bring sales, sales fund commercial capacity and that capacity wins and keeps buyers." }
+  - id: reinversion
+    name: { es: "Reinversión comercial", en: "Commercial reinvestment" }
+    paths: [[capacidad, mblanca, ingresocom], [capacidad, marca, ingresocom]]
+    anchor: [capacidad, ingresocom]
+    offset: { x: 80, y: -420 }
+    why: { es: "Con más capacidad comercial se vende más, en blanco o con marca propia, y parte de esos ingresos vuelve a reforzar la capacidad.", en: "More commercial capacity means more sales, white-label or own brand, and part of that income strengthens capacity again." }
+  - id: sobreprecio
+    name: { es: "Sobreprecio que retiene cosecha", en: "A premium that keeps the harvest" }
+    paths: [[precio, capturado, mblanca, ingresocom], [precio, capturado, marca, ingresocom]]
+    anchor: [precio, ingresocom]
+    offset: { x: 180, y: 0 }
+    why: { es: "Un sobreprecio atrae más cosecha a la comercializadora, más cosecha permite vender más y los ingresos sostienen el sobreprecio.", en: "A premium draws more harvest to the trading company, more harvest allows more sales and the income sustains the premium." }
+  - id: tierra
+    name: { es: "La tierra responde", en: "The land responds" }
+    paths: [[cosecha, capturado, ingreso, cuidar]]
+    anchor: [cosecha, ingreso, cuidar]
+    offset: { x: 10, y: 50 }
+    small: true
+    why: { es: "Una cosecha mejor deja más ingreso en la finca, ese ingreso sostiene las prácticas regenerativas y, con los años, las prácticas mejoran la cosecha.", en: "A better harvest leaves more income on the farm, that income sustains regenerative practices and, over the years, the practices improve the harvest." }
+  - id: calidad
+    name: { es: "La calidad como prueba", en: "Quality as proof" }
+    paths: [[cosecha, valorp, compradores, precio, capturado, ingreso, cuidar]]
+    anchor: [cosecha, certificacion]
+    offset: { x: -75, y: -30 }
+    why: { es: "Las prácticas mejoran la cosecha con los años, y una cosecha mejor es la prueba que el mercado ve. De ahí vienen compradores, sobreprecio e ingreso para seguir.", en: "Practices improve the harvest over the years, and a better harvest is the proof the market sees. From there come buyers, a premium and income to carry on." }
+  - id: marcas
+    name: { es: "Contar las marcas", en: "Telling the brands' story" }
+    paths: [[campmarcas, valorm, marca, ingresocom, capacidad]]
+    anchor: [campmarcas, valorm]
+    offset: { x: 0, y: -20 }
+    why: { es: "La capacidad comercial sostiene campañas, las campañas dan valor a las marcas locales, las marcas venden y los ingresos refuerzan la capacidad.", en: "Commercial capacity sustains campaigns, campaigns raise the value of local brands, the brands sell and the income strengthens capacity." }
+  - id: credito-transforma
+    name: { es: "Crédito que transforma", en: "Credit that transforms" }
+    paths: [[circulante, transformacion, ingresocom]]
+    anchor: [ingresocom, circulante]
+    offset: { x: -70, y: -60 }
+    small: true
+    why: { es: "El crédito permite invertir en transformación, la transformación deja más ingresos y los ingresos facilitan nuevo crédito. Tarda en dar fruto.", en: "Credit allows investment in processing, processing brings more income and income makes new credit easier. It takes time." }
+  - id: marca-sola
+    name: { es: "La marca se hace sola", en: "The brand builds itself" }
+    paths: [[marca, valorm]]
+    anchor: [valorm, marca]
+    offset: { x: 0, y: 0 }
+    small: true
+    why: { es: "Cuanto más se vende con marca propia, más se conoce la marca, y una marca conocida vende más.", en: "The more is sold under the own brand, the better known it is, and a known brand sells more." }

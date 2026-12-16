@@ -1,0 +1,149 @@
+# Mapa de sistemas (/sistemas/): experimento local, sin enlace en la navegación.
+#
+# Primer bucle, el suelo, pensado desde cero (no sale del canvas "Dinámicas Sistémicas"): qué le pasa al suelo
+# de un secano semiárido, y qué decide la gente que lo mueve en un sentido o en otro.
+#
+# Base de los vínculos (lectura general de estudios sobre el sureste; casi ninguno es del Altiplano en concreto):
+#  - En comarcas de Granada y Almería el almendro de secano figura entre los cultivos con más erosión: las labores
+#    tradicionales dejan el suelo desprotegido frente a los aguaceros (Univ. de Granada, estudios de erosión).
+#  - El laboreo intensivo rompe la estructura del suelo; las cubiertas favorecen agregados, porosidad y materia
+#    orgánica a largo plazo, pero pueden competir con el cultivo por agua y nutrientes (M. Martínez-Mena, CEBAS-CSIC,
+#    presentación DECO21, Junta de Andalucía).
+#  - Ensayo en Granada con almendro en pendiente: erosión media de 0,4 t/ha al año con cubierta de tomillo y de
+#    5,2 con lenteja (misma fuente).
+#  - Materia orgánica de estos suelos por debajo del 2 % (documento del Ministerio de Agricultura).
+#  - Correcciones hídricas (charcas, terrazas y otras obras del agua) y el abandono de terrazas y sistemas
+#    tradicionales de gestión del agua: nota «Factores de cambio sistémico» del vault del Altiplano.
+# Falta por confirmar con quien conoce el Altiplano: el peso de cada vínculo, la salinidad y los puntos sin retorno.
+#
+# `pos` es el centro del nodo en el lienzo (viewBox 1000 × 620). `bend` curva la flecha: positivo hacia la derecha
+# de la marcha, negativo hacia la izquierda, como fracción de su longitud.
+# `sign` es + (aumenta) o − (disminuye); `delay: true` marca un retraso largo (//).
+# `states`: cómo queda cada nodo en cada escenario (up/down, y si es bueno o malo para el suelo).
+
+eyebrow: { es: "Mapa de sistemas · borrador", en: "Systems map · draft" }
+title: { es: "Qué le pasa al suelo del Altiplano", en: "What happens to the soil of the Altiplano" }
+intro:
+  es: "En un secano donde llueve poco y a golpes, el suelo vive de cuánta agua consigue guardar. Las plantas lo protegen, y un suelo protegido guarda más agua y cría más plantas. El mismo círculo gira también hacia atrás: sin plantas, la lluvia arrastra el suelo. Lo que decide hacia dónde gira es, en buena parte, cómo se trabaja la tierra, qué se planta y cuánto ganado pasa por ella y cómo se frena el agua en la ladera."
+  en: "In dryland farming where rain is scarce and arrives in bursts, soil lives on how much water it manages to keep. Plants protect it, and protected soil keeps more water and grows more plants. The same circle also turns backwards: without plants, the rain carries the soil away. Which way it turns depends largely on how the land is worked, what is planted and how much livestock grazes it and how water is slowed on the slope."
+
+footnote:
+  es: "Borrador: los vínculos son una lectura general de estudios sobre almendro de secano en el sureste, no medidas del Altiplano. Las fuentes están en el encabezado de sistemas.yaml."
+  en: "Draft: the links are a general reading of studies on dryland almond in the south-east, not measurements from the Altiplano. Sources are in the header of sistemas.yaml."
+
+kinds:
+  suelo: { es: "Suelo y plantas", en: "Soil and plants" }
+  agua: { es: "Agua", en: "Water" }
+  perdida: { es: "Lo que se pierde", en: "What is lost" }
+  decision: { es: "Lo que decide la gente", en: "What people decide" }
+  cultivo: { es: "Cultivos y cosecha", en: "Crops and harvest" }
+
+nodes:
+  laboreo:
+    label: { es: "Laboreo y suelo desnudo", en: "Tillage and bare soil" }
+    time: { es: "se decide cada campaña", en: "decided every season" }
+    kind: decision
+    pos: { x: 95, y: 360 }
+    note: { es: "Arar, dejar las calles limpias o pasar el herbicida. Se hace por costumbre y también por una razón de peso: el miedo a que la cubierta compita con el cultivo por el agua, que es el recurso escaso.", en: "Ploughing, keeping the rows clean or spraying herbicide. It is done out of habit and also for a weighty reason: the fear that a cover will compete with the crop for water, the scarce resource." }
+  cobertura:
+    label: { es: "Cobertura vegetal", en: "Plant cover" }
+    time: { es: "cambia en una temporada", en: "changes within a season" }
+    kind: suelo
+    pos: { x: 350, y: 360 }
+    note: { es: "Plantas vivas y restos sobre el suelo, entre los árboles o en el cereal. Frenan la gota y la corriente, y sus raíces y restos alimentan el suelo.", en: "Living plants and residues over the soil, between the trees or in the cereal. They slow the raindrop and the runoff, and their roots and residues feed the soil." }
+  escorrentia:
+    label: { es: "Escorrentía y erosión", en: "Runoff and erosion" }
+    time: { es: "ocurre en cada tormenta", en: "happens in every storm" }
+    kind: perdida
+    pos: { x: 625, y: 360 }
+    note: { es: "La lluvia que corre cuesta abajo en vez de entrar, y la capa fértil que arrastra. Sobre suelo desnudo, una tormenta fuerte puede llevarse en un día lo que tardó décadas en formarse.", en: "Rain that runs downhill instead of soaking in, and the fertile layer it carries off. On bare soil, one strong storm can take in a day what took decades to form." }
+  materia:
+    label: { es: "Materia orgánica del suelo", en: "Soil organic matter" }
+    time: { es: "sube en años", en: "builds up over years" }
+    kind: suelo
+    pos: { x: 625, y: 200 }
+    note: { es: "El humus que une las partículas y da estructura al suelo. En estos suelos suele estar por debajo del 2 %. Se pierde rápido y se recupera despacio.", en: "The humus that binds particles and gives the soil its structure. In these soils it is usually below 2%. It is lost fast and recovered slowly." }
+  agua:
+    label: { es: "Agua guardada en el suelo", en: "Water kept in the soil" }
+    time: { es: "sube en años", en: "builds up over years" }
+    kind: agua
+    pos: { x: 900, y: 360 }
+    note: { es: "La lluvia que entra y se queda, disponible para plantas y cultivos durante los meses secos. Un suelo con estructura es una esponja; uno compactado y desnudo, una teja.", en: "Rain that soaks in and stays, available to plants and crops through the dry months. A soil with structure is a sponge; a compacted, bare one is a roof tile." }
+  siembra:
+    label: { es: "Plantar cubiertas (aromáticas, leguminosas)", en: "Planting covers (aromatics, legumes)" }
+    time: { es: "se decide al plantar", en: "decided when planting" }
+    kind: decision
+    pos: { x: 95, y: 70 }
+    note: { es: "Sembrar o plantar la cubierta en vez de esperar a que salga sola: aromáticas como el tomillo, leguminosas, cereal. Es la otra cara del laboreo, pero obliga a elegir especie, porque una cubierta también consume agua y no todas protegen igual.", en: "Sowing or planting the cover instead of waiting for it to come up on its own: aromatics such as thyme, legumes, cereal. It is the other side of tillage, but it means choosing a species, because a cover also uses water and not all of them protect equally." }
+  pastoreo:
+    label: { es: "Pastoreo (carga y momento)", en: "Grazing (load and timing)" }
+    time: { es: "se decide cada campaña", en: "decided every season" }
+    kind: decision
+    pos: { x: 350, y: 200 }
+    note: { es: "Ganado en el almendral, el rastrojo o el monte. Tiene doble filo: se come la cobertura y a la vez deja estiércol y pisotea los restos contra el suelo. Con mucha carga o a mal momento gana lo primero; bien llevado, lo segundo. Parte de lo que devuelve es lo que el animal comió de la propia finca, así que pesa menos que un aporte traído de fuera.", en: "Livestock in the almond grove, the stubble or the scrub. It cuts both ways: it eats the cover and also leaves dung and tramples residues into the soil. With a heavy load or bad timing the first wins; well managed, the second. Part of what it returns is what the animal ate from the farm itself, so it counts for less than an input brought in from outside." }
+  saludcultivos:
+    label: { es: "Salud de los cultivos", en: "Crop health" }
+    time: { es: "responde en campañas", en: "responds over seasons" }
+    kind: cultivo
+    pos: { x: 900, y: 215 }
+    note: { es: "Cómo están el almendro, el olivo o el cereal: vigor, hojas, floración, aguante en los años secos. En un secano lo que más limita es el agua, y el suelo con materia orgánica aporta además estructura y nutrientes.", en: "How the almond, the olive or the cereal are doing: vigour, leaves, flowering, resilience in dry years. In dryland farming water is the main limit, and soil with organic matter adds structure and nutrients on top." }
+  cosecha:
+    label: { es: "Cantidad y calidad de la cosecha", en: "Quantity and quality of the harvest" }
+    time: { es: "responde en campañas", en: "responds over seasons" }
+    kind: cultivo
+    pos: { x: 900, y: 70 }
+    note: { es: "Lo que da la finca cada campaña (almendra, aceituna, cereal, pasto), y cómo es: tamaño y sanidad del fruto, uniformidad, aguante. Es el resultado de cultivos sanos, y el primer lugar donde el agricultor ve si el cuidado del suelo compensa. El dinero que deja, y lo que se paga por la calidad, es otra cosa y no está en este mapa todavía.", en: "What the farm yields each season (almonds, olives, cereal, pasture), and what it is like: size and soundness of the fruit, uniformity, how well it keeps. It is the result of healthy crops, and the first place where the farmer sees whether caring for the soil pays off. The money it brings in, and what is paid for quality, is a different matter and is not on this map yet." }
+  correcciones:
+    label: { es: "Correcciones hídricas", en: "Water corrections" }
+    time: { es: "se construyen una vez, se mantienen siempre", en: "built once, maintained for good" }
+    kind: decision
+    pos: { x: 640, y: 500 }
+    note: { es: "Terrazas, diques, zanjas y charcas: obras que cortan la pendiente y frenan el agua que baja por la ladera. Muchas son tradicionales y hoy están abandonadas; recuperarlas o hacerlas nuevas cuesta inversión y trabajo de mantenimiento.", en: "Terraces, check dams, ditches and ponds: works that cut the slope and slow the water running down the hillside. Many are traditional and are now abandoned; restoring them or building new ones takes investment and upkeep." }
+
+links:
+  - { id: c-m, from: cobertura, to: materia, sign: "+", delay: true,
+      why: { es: "Raíces y restos vegetales se convierten en materia orgánica, pero eso se mide en años.", en: "Roots and plant residues turn into organic matter, but that is measured in years." } }
+  - { id: m-a, from: materia, to: agua, sign: "+",
+      why: { es: "Un suelo con materia orgánica tiene estructura y poros: la lluvia entra y se queda en vez de correr.", en: "Soil with organic matter has structure and pores: rain soaks in and stays instead of running off." } }
+  - { id: a-c, from: agua, to: cobertura, sign: "+", bend: -0.75,
+      why: { es: "Con más agua guardada crecen más plantas entre las lluvias, y con ellas vuelve a subir la cobertura. Así se cierra el círculo.", en: "With more water kept, more plants grow between rains, and plant cover rises again. That closes the circle." } }
+  - { id: c-e, from: cobertura, to: escorrentia, sign: "−",
+      why: { es: "Las plantas frenan la gota y la corriente. En un ensayo en Granada, el almendro con cubierta de tomillo perdió 0,4 t/ha de suelo al año y con lenteja 5,2.", en: "Plants slow the raindrop and the runoff. In a trial in Granada, almond with a thyme cover lost 0.4 t/ha of soil a year and with lentil 5.2." } }
+  - { id: e-m, from: escorrentia, to: materia, sign: "−",
+      why: { es: "Lo primero que arrastra el agua es la capa de arriba, que es la más rica en materia orgánica.", en: "The first thing the water carries off is the top layer, the richest in organic matter." } }
+  - { id: e-a, from: escorrentia, to: agua, sign: "−",
+      why: { es: "La lluvia que corre no entra. Cada tormenta que se escurre es agua que el suelo no guarda.", en: "Rain that runs off does not soak in. Every storm that drains away is water the soil does not keep." } }
+  - { id: l-c, from: laboreo, to: cobertura, sign: "−",
+      why: { es: "Arar o limpiar las calles quita la cobertura, y el laboreo intensivo además rompe la estructura del suelo.", en: "Ploughing or clearing the rows removes the cover, and intensive tillage also breaks the soil's structure." } }
+
+  - { id: s-c, from: siembra, to: cobertura, sign: "+",
+      why: { es: "Plantar la cubierta pone cobertura donde no la hay, sin esperar a que salga sola. La especie importa: en el ensayo de Granada, el tomillo y la lenteja protegieron el suelo de formas muy distintas.", en: "Planting the cover puts plant cover where there is none, without waiting for it to come up by itself. The species matters: in the Granada trial, thyme and lentil protected the soil very differently." } }
+  - { id: h-e, from: correcciones, to: escorrentia, sign: "−",
+      why: { es: "Cortan la pendiente: el agua pierde velocidad, suelta lo que arrastra y no se lleva el suelo.", en: "They cut the slope: the water loses speed, drops what it carries and does not take the soil with it." } }
+  - { id: h-a, from: correcciones, to: agua, sign: "+",
+      why: { es: "Una terraza o una zanja deja el agua quieta el tiempo suficiente para que entre en el suelo, y una charca la guarda.", en: "A terrace or ditch holds the water still long enough to soak in, and a pond stores it." } }
+
+  - { id: pa-c, from: pastoreo, to: cobertura, sign: "−",
+      why: { es: "Los animales se comen la cobertura. Con demasiada carga o a mal momento la dejan rasa.", en: "Animals eat the cover. With too heavy a load or bad timing they leave it bare." } }
+  - { id: pa-m, from: pastoreo, to: materia, sign: "+",
+      why: { es: "El estiércol y el pisoteo devuelven restos al suelo. Parte es reciclar lo que el animal comió de la finca, así que el efecto es menor que el de un aporte de fuera.", en: "Dung and trampling return residues to the soil. Part of it is recycling what the animal ate from the farm, so the effect is smaller than an input from outside." } }
+
+  - { id: a-sc, from: agua, to: saludcultivos, sign: "+",
+      why: { es: "En un secano el agua es lo que más limita. Con más agua guardada, el cultivo sufre menos entre una lluvia y la siguiente.", en: "In dryland farming water is the main limit. With more water kept, the crop suffers less between one rain and the next." } }
+  - { id: m-sc, from: materia, to: saludcultivos, sign: "+",
+      why: { es: "Un suelo con materia orgánica da estructura a las raíces y nutrientes al cultivo, y depende menos de insumos de fuera.", en: "Soil with organic matter gives the roots structure and the crop nutrients, and depends less on outside inputs." } }
+  - { id: sc-co, from: saludcultivos, to: cosecha, sign: "+",
+      why: { es: "Un cultivo sano da más, da mejor fruto y falla menos en los años malos. Es donde el agricultor ve, por fin, el resultado del cuidado del suelo.", en: "A healthy crop yields more, gives better fruit and fails less in bad years. It is where the farmer finally sees the result of caring for the soil." } }
+
+scenarios:
+  con:
+    label: { es: "Suelo cuidado", en: "Soil cared for" }
+    story: { es: "Menos laboreo deja crecer la cobertura, y las terrazas y charcas en pie frenan el agua en la ladera. Juntas frenan la escorrentía, así que el suelo pierde menos materia orgánica y guarda más agua. Con más agua, la cobertura se sostiene sola. Es un círculo que se refuerza, pero lento: la cobertura responde en una temporada, la materia orgánica en años. Con más agua y más materia orgánica los cultivos están más sanos, y la cantidad y la calidad de la cosecha aguantan mejor los años secos.", en: "Less tillage lets the cover grow, and terraces and ponds that stand slow the water on the slope. Together they slow runoff, so the soil loses less organic matter and keeps more water. With more water, the cover sustains itself. It is a self-reinforcing circle, but a slow one: cover responds within a season, organic matter over years." }
+    states: { laboreo: [down, good], siembra: [up, good], cobertura: [up, good], escorrentia: [down, good], materia: [up, good], agua: [up, good], correcciones: [up, good], pastoreo: [down, good], saludcultivos: [up, good], cosecha: [up, good] }
+  sin:
+    label: { es: "Suelo descuidado", en: "Soil neglected" }
+    story: { es: "El suelo desnudo recibe la tormenta de frente, y las terrazas abandonadas ya no frenan nada. La lluvia corre en vez de entrar, arrastra la materia orgánica y deja menos agua para las plantas, que cubren menos todavía. El mismo círculo, hacia abajo, y mucho más rápido que a la subida. Los cultivos sufren más cada año seco y la cantidad y la calidad de la cosecha caen.", en: "Bare soil takes the storm head-on, and abandoned terraces no longer slow anything. Rain runs off instead of soaking in, carries away organic matter and leaves less water for plants, which then cover even less. The same circle, turning downwards, and much faster than on the way up. The crops suffer more in every dry year and the quantity and quality of the harvest fall." }
+    states: { laboreo: [up, bad], siembra: [down, bad], cobertura: [down, bad], escorrentia: [up, bad], materia: [down, bad], agua: [down, bad], correcciones: [down, bad], pastoreo: [up, bad], saludcultivos: [down, bad], cosecha: [down, bad] }
+
+# Orden de "Paso a paso" (ids de vínculos): primero el círculo, luego la pérdida, luego las decisiones y, al final, los cultivos y la cosecha.
+walk: [c-m, m-a, a-c, c-e, e-m, e-a, l-c, s-c, pa-c, pa-m, h-e, h-a, a-sc, m-sc, sc-co]

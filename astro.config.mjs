@@ -9,7 +9,7 @@ export default defineConfig({
   srcDir: './src',
   // @motiu/design ships raw .astro/.css source: compile it with this project.
   vite: {
-    ssr: { noExternal: ['@motiu/design'] },
+    ssr: { noExternal: ['@motiu/design', /^@fontsource/] },
     server: { fs: { allow: ['..'] } },
   },
 });
